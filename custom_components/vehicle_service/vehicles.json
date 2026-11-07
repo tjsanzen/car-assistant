@@ -94,7 +94,7 @@
       }
     },
 
-    "toyota": {
+"toyota": {
       "name": "Toyota",
       "models": {
         "rav4": {
@@ -107,21 +107,26 @@
               "transmissions": ["automatic"],
               "fuel": ["gasoline"],
               "label": "2.5L gas (2AR-FE), 6-speed automatic",
-              "source": "Toyota 2017 RAV4 Warranty & Maintenance Guide (coolant, oil and special-conditions oil confirmed; other intervals from dealer schedules). Verify against the booklet.",
-              "verified": false,
+              "source": "Toyota 2017 RAV4 Warranty & Maintenance Guide (Maintenance Log verified against official schedule pages 38–53).",
+              "verified": true,
               "intervals": {
                 "oil":           { "miles": 10000, "months": 12, "note": "0W-20 synthetic. Use 5,000 mi / 6 mo if 0W-20 isn't used." },
                 "tire_rotation": { "miles": 5000,  "months": 6 },
-                "inspection":    { "miles": 5000,  "months": 6, "action": "inspect", "note": "Toyota's 5,000 mi / 6 mo checkup" },
+                "inspection":    { "miles": 5000,  "months": 6, "action": "inspect", "note": "Toyota's 5,000 mi / 6 mo checkup (floormats, fluids, wiper blades, brakes, tire rotation)" },
                 "air_filter":    { "miles": 30000, "months": 36 },
-                "cabin_filter":  { "miles": 30000, "months": 36, "note": "Inspect at 15,000 mi; replace sooner in heavy traffic or dust" },
-                "coolant":       { "first_miles": 100000, "first_months": 120, "miles": 50000, "months": 60, "note": "Toyota Super Long Life Coolant" },
-                "spark_plugs":   { "miles": 120000 },
-                "transmission":  { "miles": 30000, "months": 36, "action": "inspect", "note": "Toyota WS fluid; no scheduled replacement under normal conditions" },
-                "differential":  { "miles": 30000, "months": 36, "action": "inspect", "note": "AWD only: rear differential and transfer oil" }
+                "cabin_filter":  { "miles": 30000, "months": 36, "note": "Inspect at 15,000 mi; replace sooner in heavy traffic, urban, or dusty areas" },
+                "coolant":       { "first_miles": 100000, "first_months": 120, "miles": 50000, "months": 60, "note": "Toyota Super Long Life Coolant. Initial replacement at 100,000 miles / 120 months, replace every 50,000 miles / 60 months thereafter." },
+                "spark_plugs":   { "miles": 120000, "months": 144 },
+                "transmission":  { "miles": 30000, "months": 36, "action": "inspect", "note": "Toyota WS fluid; inspect for signs of leakage at 30,000 mi / 36 mo; replace under towing or extensive idling conditions" },
+                "differential":  { "miles": 30000, "months": 36, "action": "inspect", "note": "AWD only: rear differential and transfer case oil inspected at 30k; replace under towing/heavy loading" },
+                "drive_belts":   { "miles": 60000, "months": 72, "action": "inspect", "note": "Initial inspection at 60,000 miles / 72 months; inspect every 15,000 miles / 18 months thereafter" }
               },
               "severe": {
-                "oil": { "miles": 5000, "months": 6, "note": "Towing, short trips below 32°F, or extended idling" }
+                "oil":           { "miles": 5000,  "months": 6,  "note": "Driving on dirt/dusty roads, towing, short trips below 32°F, or extended idling/low-speed driving" },
+                "air_filter":    { "miles": 15000, "months": 18, "note": "Driving on dirt roads or dusty roads" },
+                "cabin_filter":  { "miles": 15000, "months": 18, "note": "Driving in heavy traffic, urban, dusty, or desert areas" },
+                "transmission":  { "miles": 60000, "months": 72, "note": "Towing, extensive idling, or low-speed driving (police, taxi, delivery)" },
+                "differential":  { "miles": 30000, "months": 36, "note": "AWD towing, using a car-top carrier, or heavy vehicle loading" }
               }
             }
           ]

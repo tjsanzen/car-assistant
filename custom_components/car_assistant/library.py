@@ -19,7 +19,7 @@ from .const import ALL_SERVICE_IDS
 _LOGGER = logging.getLogger(__name__)
 
 BUNDLED_FILE = Path(__file__).parent / "vehicles.json"
-USER_FILE = "vehicle_service/vehicles.json"   # relative to /config
+USER_FILE = "car_assistant/vehicles.json"   # relative to /config
 VPIC_URL = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json"
 
 INTERVAL_KEYS = ("miles", "months", "first_miles", "first_months", "action", "note")

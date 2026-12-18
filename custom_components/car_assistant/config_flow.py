@@ -1,4 +1,4 @@
-"""Config flow for Vehicle Service Manager (US edition).
+"""Config flow for Car Assistant.
 
 Add vehicle:  menu (VIN / library / manual) → [pick schedule] → details → items → intervals
 Options:      details → items → intervals
@@ -186,7 +186,7 @@ def _title(data: dict[str, Any]) -> str:
     return f"{data[CONF_YEAR]} {data[CONF_MAKE]} {data[CONF_MODEL]}"
 
 
-class VehicleServiceConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class CarAssistantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = CONFIG_VERSION
 
     def __init__(self) -> None:
@@ -400,10 +400,10 @@ class VehicleServiceConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> config_entries.OptionsFlow:
-        return VehicleServiceOptionsFlow()
+        return CarAssistantOptionsFlow()
 
 
-class VehicleServiceOptionsFlow(config_entries.OptionsFlow):
+class CarAssistantOptionsFlow(config_entries.OptionsFlow):
     """Edit vehicle data, tracked items and intervals."""
 
     def __init__(self) -> None:

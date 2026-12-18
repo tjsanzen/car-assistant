@@ -1,0 +1,20 @@
+{
+  "domain": "car_assistant",
+  "name": "Car Assistant",
+  "after_dependencies": [
+    "frontend"
+  ],
+  "codeowners": [
+    "@tjsanzen"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/tjsanzen/car-assistant#readme",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/tjsanzen/car-assistant/issues",
+  "requirements": [],
+  "version": "3.0.0"
+}

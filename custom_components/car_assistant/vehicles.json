@@ -1,7 +1,7 @@
 {
   "_readme": {
     "about": "Maintenance schedules used to pre-fill intervals when a vehicle is added. JSON has no comments, so this block documents the format; it is ignored by the integration.",
-    "your_own_cars": "Don't edit this file (updates overwrite it). Create /config/vehicle_service/vehicles.json with the same structure. Your entries are checked first, and any 'generic' items you list replace the defaults below. Restart isn't needed; the file is read each time you add a vehicle.",
+    "your_own_cars": "Don't edit this file (updates overwrite it). Create /config/car_assistant/vehicles.json with the same structure. Your entries are checked first, and any 'generic' items you list replace the defaults below. Restart isn't needed; the file is read each time you add a vehicle.",
     "service_ids": "oil, tire_rotation, inspection, wipers, air_filter, cabin_filter, brake_fluid, coolant, transmission, spark_plugs, differential, fuel_filter, battery, registration, state_inspection",
     "interval_fields": {
       "miles": "Recurring interval in miles. Omit or 0 = not tracked by mileage.",

@@ -1,4 +1,4 @@
-"""Vehicle Service Manager integration (US edition)."""
+"""Car Assistant integration."""
 from __future__ import annotations
 
 import hashlib
@@ -32,15 +32,15 @@ from .const import (
     HA_SERVICE_ADD_REPAIR, HA_SERVICE_ADD_TIRE, HA_SERVICE_ADD_FUEL,
 )
 from .helpers import add_months, parse_date
-from .store import cost_summary, get_store, VehicleServiceStore
+from .store import cost_summary, get_store, CarAssistantStore
 
 _LOGGER = logging.getLogger(__name__)
 
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-CARD_FILE = Path(__file__).parent / "frontend" / "vehicle-service-card.js"
-CARD_URL = f"/{DOMAIN}/vehicle-service-card.js"
+CARD_FILE = Path(__file__).parent / "frontend" / "car-assistant-card.js"
+CARD_URL = f"/{DOMAIN}/car-assistant-card.js"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -203,7 +203,7 @@ def _build_initial_vehicle(data: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _seed_initial_entries(
-    store: VehicleServiceStore, vehicle_id: str, data: dict[str, Any]
+    store: CarAssistantStore, vehicle_id: str, data: dict[str, Any]
 ) -> None:
     services = data.get(CONF_SERVICES, [])
     insp_date = data.get(CONF_LAST_INSPECTION_DATE)
@@ -240,7 +240,7 @@ def _state_to_miles(state) -> int | None:
 
 
 def _setup_odometer_tracking(
-    hass: HomeAssistant, entry: ConfigEntry, store: VehicleServiceStore,
+    hass: HomeAssistant, entry: ConfigEntry, store: CarAssistantStore,
     vehicle_id: str, entity_id: str,
 ) -> None:
     @callback

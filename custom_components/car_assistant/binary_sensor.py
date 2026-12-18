@@ -1,4 +1,4 @@
-"""Binary sensor platform for Vehicle Service Manager."""
+"""Binary sensor platform for Car Assistant."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, SERVICE_LABELS, STATUS_DUE_PCT
 from .entity import VehicleEntity
 from .helpers import service_progress
-from .store import VehicleServiceStore, get_store
+from .store import CarAssistantStore, get_store
 
 SCAN_INTERVAL = timedelta(hours=1)
 
@@ -45,7 +45,7 @@ class ServiceDueSensor(VehicleEntity, BinarySensorEntity):
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str, svc_id: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str, svc_id: str) -> None:
         super().__init__(store, vehicle_id)
         self._svc_id = svc_id
         self._attr_unique_id = f"{vehicle_id}_{svc_id}_due"
@@ -72,7 +72,7 @@ class AnyServiceDueSensor(VehicleEntity, BinarySensorEntity):
     _attr_icon = "mdi:car-wrench"
     _attr_name = "Service due"
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str) -> None:
         super().__init__(store, vehicle_id)
         self._attr_unique_id = f"{vehicle_id}_any_due"
 

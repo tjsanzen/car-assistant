@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0] - 2026-12-18
+
+Renamed to Car Assistant. Not compatible with 2.x installs; remove the old integration and re-add your vehicles.
+
+### Changed
+- Name is now **Car Assistant** (manifest, HACS, card picker, docs)
+- Domain `vehicle_service` → `car_assistant`: actions (`car_assistant.add_service_entry`, etc.), WebSocket commands, events, storage and entity/device identifiers
+- Cards renamed: `custom:car-assistant-card` and `custom:car-assistant-fill-up-card`; bundled file is `car-assistant-card.js`
+- User library moved to `/config/car_assistant/vehicles.json`
+- Documentation and issue links point to [tjsanzen/car-assistant](https://github.com/tjsanzen/car-assistant)
+
 ## [2.0.0] - 2026-10-27
 
 US edition. Not compatible with vehicles created by 1.x; delete and re-add them.

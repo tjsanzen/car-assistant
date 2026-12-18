@@ -1,7 +1,7 @@
 /*
- * Vehicle Service Card — bundled with the Vehicle Service Manager (US) integration.
+ * Car Assistant Card — bundled with the Car Assistant integration.
  *
- * type: custom:vehicle-service-card
+ * type: custom:car-assistant-card
  * device: <device id>            # pick the vehicle in the visual editor
  * name: My Outback               # optional, defaults to the device name
  * image: /local/cars/outback.jpg # optional, landscape photo
@@ -9,13 +9,13 @@
  * upcoming_months: 1             # optional
  * max_items: 3                   # optional
  *
- * type: custom:vehicle-fill-up-card
+ * type: custom:car-assistant-fill-up-card
  * device: <device id>            # optional; omit to choose the vehicle each time
  * name: Fill up                  # optional
  */
 
-const CARD_VERSION = "2.0.0";
-const DOMAIN = "vehicle_service";
+const CARD_VERSION = "3.0.0";
+const DOMAIN = "car_assistant";
 
 const DEFAULTS = { upcoming_miles: 500, upcoming_months: 1, max_items: 3 };
 
@@ -219,7 +219,7 @@ const BASE_CSS = `
 
 /* ── Card ─────────────────────────────────────────────────────────────────── */
 
-class VehicleServiceCard extends HTMLElement {
+class CarAssistantCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [
@@ -358,7 +358,7 @@ class VehicleServiceCard extends HTMLElement {
   }
 
   _open(mode, preselect = []) {
-    const dlg = document.createElement("vehicle-service-dialog");
+    const dlg = document.createElement("car-assistant-dialog");
     dlg.setup({ mode, card: this, preselect });
     document.body.appendChild(dlg);
   }
@@ -415,7 +415,7 @@ const CARD_CSS = `
 
 /* ── Dialog (appended to <body> so it can't be clipped by the dashboard) ──── */
 
-class VehicleServiceDialog extends HTMLElement {
+class CarAssistantDialog extends HTMLElement {
   setup({ mode, card, preselect }) {
     this._mode = mode;
     this._card = card;
@@ -708,7 +708,7 @@ class VehicleServiceDialog extends HTMLElement {
 
 /* ── Fill-up card ──────────────────────────────────────────────────────────── */
 
-class VehicleFillUpCard extends HTMLElement {
+class CarAssistantFillUpCard extends HTMLElement {
   static getConfigForm() {
     return {
       schema: [
@@ -774,7 +774,7 @@ class VehicleFillUpCard extends HTMLElement {
         </button>
       </ha-card>`;
     this.shadowRoot.querySelector(".tile").addEventListener("click", () => {
-      const dlg = document.createElement("vehicle-fill-up-dialog");
+      const dlg = document.createElement("car-assistant-fill-up-dialog");
       dlg.setup({ card: this, vehicles: this._vehicles() });
       document.body.appendChild(dlg);
     });
@@ -796,7 +796,7 @@ const FILL_CSS = `
   .sub { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `;
 
-class VehicleFillUpDialog extends VehicleServiceDialog {
+class CarAssistantFillUpDialog extends CarAssistantDialog {
   setup({ card, vehicles }) {
     this._card = card;
     this._vehicles = vehicles;
@@ -1052,10 +1052,10 @@ const DIALOG_CSS = `
  * the same constructor twice.
  */
 const ELEMENTS = {
-  "vehicle-service-card": VehicleServiceCard,
-  "vehicle-service-dialog": VehicleServiceDialog,
-  "vehicle-fill-up-card": VehicleFillUpCard,
-  "vehicle-fill-up-dialog": VehicleFillUpDialog,
+  "car-assistant-card": CarAssistantCard,
+  "car-assistant-dialog": CarAssistantDialog,
+  "car-assistant-fill-up-card": CarAssistantFillUpCard,
+  "car-assistant-fill-up-dialog": CarAssistantFillUpDialog,
 };
 
 function registerElements() {
@@ -1080,24 +1080,24 @@ const registerTimer = setInterval(() => {
 }, 500);
 
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "vehicle-service-card")) {
+if (!window.customCards.some((c) => c.type === "car-assistant-card")) {
   window.customCards.push({
-    type: "vehicle-service-card",
-    name: "Vehicle Service",
+    type: "car-assistant-card",
+    name: "Car Assistant",
     description: "Mileage, upcoming maintenance and logging for a vehicle.",
     preview: false,
-    documentationURL: "https://github.com/toxictody1337/vehicle-service-manager#dashboard-card",
+    documentationURL: "https://github.com/tjsanzen/car-assistant#dashboard-card",
   });
 }
 
-if (!window.customCards.some((c) => c.type === "vehicle-fill-up-card")) {
+if (!window.customCards.some((c) => c.type === "car-assistant-fill-up-card")) {
   window.customCards.push({
-    type: "vehicle-fill-up-card",
-    name: "Vehicle Fill Up",
+    type: "car-assistant-fill-up-card",
+    name: "Car Assistant Fill Up",
     description: "Small button to log a gas fill-up: odometer, gallons and cost.",
     preview: true,
-    documentationURL: "https://github.com/toxictody1337/vehicle-service-manager#fill-up-card",
+    documentationURL: "https://github.com/tjsanzen/car-assistant#fill-up-card",
   });
 }
 
-console.info(`%c VEHICLE-SERVICE-CARD %c ${CARD_VERSION} `, "background:#1976d2;color:#fff;border-radius:3px 0 0 3px", "background:#555;color:#fff;border-radius:0 3px 3px 0");
+console.info(`%c CAR-ASSISTANT-CARD %c ${CARD_VERSION} `, "background:#1976d2;color:#fff;border-radius:3px 0 0 3px", "background:#555;color:#fff;border-radius:0 3px 3px 0");

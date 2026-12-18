@@ -1,6 +1,6 @@
-# Vehicle Service Manager (US)
+# Car Assistant
 
-Track maintenance, repairs, tires and what your cars cost in Home Assistant. US edition of [toxictody1337/vehicle-service-manager](https://github.com/toxictody1337/vehicle-service-manager): miles, US service items, and cost tracking.
+Track maintenance, repairs, tires and what your cars cost in Home Assistant: miles, US service items, and cost tracking. Forked from [toxictody1337/vehicle-service-manager](https://github.com/toxictody1337/vehicle-service-manager).
 
 ## Features
 
@@ -28,14 +28,14 @@ A match pre-fills that vehicle's maintenance schedule. Anything the schedule doe
 - **Inspect-only items.**
 - **A severe-conditions variant**, offered as a toggle during setup.
 
-Bundled schedules live in [`vehicles.json`](custom_components/vehicle_service/vehicles.json); the `_readme` block at the top documents every field. Currently included:
+Bundled schedules live in [`vehicles.json`](custom_components/car_assistant/vehicles.json); the `_readme` block at the top documents every field. Currently included:
 
 | Vehicle | Status |
 |---|---|
 | 2013–2014 Subaru Outback 2.5i CVT | Unverified – check against the 2013 booklet |
 | 2017 Toyota RAV4 2.5L gas | Unverified – check against the 2017 guide |
 
-**Add your own:** create `/config/vehicle_service/vehicles.json` with the same structure. It's read each time you add or configure a vehicle (no restart). Your schedules are checked first, and `generic` items you list replace the defaults. After editing a schedule, use **Configure → Reset intervals to the recommended schedule** on existing vehicles to pick up the changes.
+**Add your own:** create `/config/car_assistant/vehicles.json` with the same structure. It's read each time you add or configure a vehicle (no restart). Your schedules are checked first, and `generic` items you list replace the defaults. After editing a schedule, use **Configure → Reset intervals to the recommended schedule** on existing vehicles to pick up the changes.
 
 Example:
 
@@ -70,16 +70,18 @@ Example:
 ## Installation (HACS)
 
 1. HACS → three dots → **Custom repositories** → add this repo's URL as an **Integration**
-2. Install **Vehicle Service Manager (US)** and restart Home Assistant
-3. **Settings → Devices & services → Add integration → Vehicle Service Manager**
+2. Install **Car Assistant** and restart Home Assistant
+3. **Settings → Devices & services → Add integration → Car Assistant**
 
 Setup identifies the vehicle (VIN, library or manual), then asks which items to track and their intervals. Check intervals against your owner's manual. Change any of it later with **Configure**.
 
+> Upgrading from Vehicle Service Manager (US) 2.x: Car Assistant uses a new domain (`car_assistant`), so vehicles, history and dashboard cards don't carry over. Remove the old integration, install Car Assistant, add your vehicles again, and change card types to `custom:car-assistant-card` / `custom:car-assistant-fill-up-card`. Move a custom library from `/config/vehicle_service/vehicles.json` to `/config/car_assistant/vehicles.json`.
+>
 > Upgrading from the original (metric) integration: vehicles created by it can't be migrated. Delete them before installing this version, then add them again.
 
 ## Dashboard card
 
-The card is included with the integration and loads automatically; there's nothing to add under Resources. Edit a dashboard → **Add card** → **Vehicle Service**, then pick the vehicle.
+The card is included with the integration and loads automatically; there's nothing to add under Resources. Edit a dashboard → **Add card** → **Car Assistant**, then pick the vehicle.
 
 It shows:
 - The vehicle's name and photo
@@ -91,7 +93,7 @@ It shows:
 Tapping an item opens the log form with that item already selected.
 
 ```yaml
-type: custom:vehicle-service-card
+type: custom:car-assistant-card
 device: 1a2b3c...            # chosen in the visual editor
 image: /local/cars/outback.jpg
 name: Outback                # optional, defaults to the device name
@@ -114,11 +116,11 @@ Each fill-up:
 Fill-ups are kept separate from maintenance: they don't appear in History and don't count toward the maintenance cost sensors. MPG assumes you fill the tank each time.
 
 ```yaml
-type: custom:vehicle-fill-up-card
+type: custom:car-assistant-fill-up-card
 device: 1a2b3c...   # optional
 ```
 
-From an automation: `action: vehicle_service.add_fuel` with `vehicle_id`, `odometer`, `gallons`, `cost` (and optional `entry_date`).
+From an automation: `action: car_assistant.add_fuel` with `vehicle_id`, `odometer`, `gallons`, `cost` (and optional `entry_date`).
 
 ## Entities
 
@@ -144,7 +146,7 @@ Every sensor has a `vehicle_id` attribute, which the actions below need.
 ## Actions
 
 ```yaml
-action: vehicle_service.add_service_entry
+action: car_assistant.add_service_entry
 data:
   vehicle_id: "your-vehicle-id"
   entry_date: "2026-10-27"
@@ -156,7 +158,7 @@ data:
 ```
 
 ```yaml
-action: vehicle_service.add_repair
+action: car_assistant.add_repair
 data:
   vehicle_id: "your-vehicle-id"
   entry_date: "2026-10-27"
@@ -168,7 +170,7 @@ data:
 ```
 
 ```yaml
-action: vehicle_service.add_tire
+action: car_assistant.add_tire
 data:
   vehicle_id: "your-vehicle-id"
   entry_date: "2026-10-27"
@@ -186,7 +188,7 @@ data:
 ```
 
 ```yaml
-action: vehicle_service.update_odometer
+action: car_assistant.update_odometer
 data:
   vehicle_id: "your-vehicle-id"
   odometer: 61500

@@ -1,4 +1,4 @@
-"""Base entity for Vehicle Service Manager."""
+"""Base entity for Car Assistant."""
 from __future__ import annotations
 
 from typing import Any
@@ -9,7 +9,7 @@ from homeassistant.helpers.entity import Entity
 
 from .const import EVENT_DATA_UPDATED
 from .helpers import device_info
-from .store import VehicleServiceStore
+from .store import CarAssistantStore
 
 
 class VehicleEntity(Entity):
@@ -18,7 +18,7 @@ class VehicleEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = True  # hourly, so time-based intervals advance
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str) -> None:
         self._store = store
         self._vehicle_id = vehicle_id
 

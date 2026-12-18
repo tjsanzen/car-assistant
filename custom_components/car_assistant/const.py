@@ -1,11 +1,11 @@
-"""Constants for Vehicle Service Manager (US edition)."""
+"""Constants for Car Assistant."""
 
-DOMAIN = "vehicle_service"
+DOMAIN = "car_assistant"
 PLATFORMS = ["sensor", "binary_sensor"]
 
 # Storage
 STORAGE_VERSION = 1
-STORAGE_KEY = "vehicle_service"
+STORAGE_KEY = "car_assistant"
 
 # Config entry version. Entries created by the original (German/metric)
 # integration are version 1 and are not migrated.

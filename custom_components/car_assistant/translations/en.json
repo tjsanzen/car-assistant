@@ -79,7 +79,7 @@
       },
       "library": {
         "title": "Vehicle library",
-        "description": "Pick a maintenance schedule and your vehicle's model year. Add your own vehicles in /config/vehicle_service/vehicles.json.",
+        "description": "Pick a maintenance schedule and your vehicle's model year. Add your own vehicles in /config/car_assistant/vehicles.json.",
         "data": {
           "schedule_id": "Schedule",
           "year": "Model year"

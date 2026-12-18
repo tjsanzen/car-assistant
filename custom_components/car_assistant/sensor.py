@@ -1,4 +1,4 @@
-"""Sensor platform for Vehicle Service Manager."""
+"""Sensor platform for Car Assistant."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -20,7 +20,7 @@ from .const import (
 )
 from .entity import VehicleEntity
 from .helpers import service_progress
-from .store import VehicleServiceStore, cost_summary, fuel_summary, get_store
+from .store import CarAssistantStore, cost_summary, fuel_summary, get_store
 
 SCAN_INTERVAL = timedelta(hours=1)
 
@@ -65,7 +65,7 @@ class ServiceStatusSensor(VehicleEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = STATUS_OPTIONS
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str, svc_id: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str, svc_id: str) -> None:
         super().__init__(store, vehicle_id)
         self._svc_id = svc_id
         self._attr_unique_id = f"{vehicle_id}_{svc_id}_status"
@@ -92,7 +92,7 @@ class OdometerSensor(VehicleEntity, SensorEntity):
     _attr_icon = "mdi:counter"
     _attr_name = "Odometer"
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str) -> None:
         super().__init__(store, vehicle_id)
         self._attr_unique_id = f"{vehicle_id}_odometer"
 
@@ -111,7 +111,7 @@ class CostSensor(VehicleEntity, SensorEntity):
     _attr_icon = "mdi:cash"
 
     def __init__(
-        self, store: VehicleServiceStore, vehicle_id: str, key: str, name: str, currency: str
+        self, store: CarAssistantStore, vehicle_id: str, key: str, name: str, currency: str
     ) -> None:
         super().__init__(store, vehicle_id)
         self._key = key
@@ -142,7 +142,7 @@ class CostPerMileSensor(VehicleEntity, SensorEntity):
     _attr_icon = "mdi:cash-marker"
     _attr_name = "Cost per mile"
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str, currency: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str, currency: str) -> None:
         super().__init__(store, vehicle_id)
         self._attr_unique_id = f"{vehicle_id}_cost_per_mile"
         self._attr_native_unit_of_measurement = f"{currency}/{UnitOfLength.MILES}"
@@ -165,7 +165,7 @@ class FuelSpendSensor(VehicleEntity, SensorEntity):
     _attr_icon = "mdi:gas-station"
     _attr_name = "Gas spend (30 days)"
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str, currency: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str, currency: str) -> None:
         super().__init__(store, vehicle_id)
         self._attr_unique_id = f"{vehicle_id}_fuel_30d"
         self._attr_native_unit_of_measurement = currency
@@ -185,7 +185,7 @@ class TireTreadSensor(VehicleEntity, SensorEntity):
     _attr_suggested_display_precision = 1
     _attr_icon = "mdi:tire"
 
-    def __init__(self, store: VehicleServiceStore, vehicle_id: str, position: str) -> None:
+    def __init__(self, store: CarAssistantStore, vehicle_id: str, position: str) -> None:
         super().__init__(store, vehicle_id)
         self._position = position
         self._attr_unique_id = f"{vehicle_id}_tire_{position}"

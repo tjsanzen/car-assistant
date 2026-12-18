@@ -1,4 +1,4 @@
-"""Persistent storage for Vehicle Service Manager.
+"""Persistent storage for Car Assistant.
 
 A single shared store instance per HA instance is kept in hass.data[DOMAIN]["_store"].
 Every config entry (= every vehicle) reads from and writes to this shared store so
@@ -21,10 +21,10 @@ from .const import DOMAIN, EVENT_DATA_UPDATED, STORAGE_KEY, STORAGE_VERSION
 _LOGGER = logging.getLogger(__name__)
 
 
-def get_store(hass: HomeAssistant) -> "VehicleServiceStore":
+def get_store(hass: HomeAssistant) -> "CarAssistantStore":
     """Return (or create) the single shared store for this HA instance."""
     if "_store" not in hass.data.setdefault(DOMAIN, {}):
-        hass.data[DOMAIN]["_store"] = VehicleServiceStore(hass)
+        hass.data[DOMAIN]["_store"] = CarAssistantStore(hass)
     return hass.data[DOMAIN]["_store"]
 
 
@@ -35,7 +35,7 @@ def _money(value: Any) -> float:
         return 0.0
 
 
-class VehicleServiceStore:
+class CarAssistantStore:
     """Single shared store — holds ALL vehicles in one .storage file."""
 
     def __init__(self, hass: HomeAssistant) -> None:
@@ -51,7 +51,7 @@ class VehicleServiceStore:
         self._data = stored or {"vehicles": {}}
         self._loaded = True
         _LOGGER.debug(
-            "Vehicle service store loaded – %d vehicle(s)",
+            "Car Assistant store loaded – %d vehicle(s)",
             len(self._data.get("vehicles", {})),
         )
 

@@ -1,4 +1,4 @@
-"""Shared calculations for Vehicle Service Manager."""
+"""Shared calculations for Car Assistant."""
 from __future__ import annotations
 
 import calendar

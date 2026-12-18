@@ -9,7 +9,8 @@ Track maintenance, repairs, tires and what your cars cost in Home Assistant: mil
 - **Costs** on every service, repair and tire entry, with the shop that did the work
 - **Cost sensors**: total, this year, last 12 months and cost per mile, split into maintenance, repairs and tires
 - **Live odometer** from any HA sensor (car integration, OBD dongle); km readings are converted
-- **Tire tread** in 32nds of an inch, projected from the last measurement
+- **Tires**: log a new set (all four, front or rear pair) or a tread check. Tread per wheel in 32nds of an inch, wear rate learned from your checks, tire age from the DOT code, and miles and cost per mile for each set
+- **Garage** sidebar page with every vehicle, or use the dashboard cards, or both
 - **Multiple vehicles**, one device each
 - **Actions** for logging entries from automations, scripts or the dashboard
 
@@ -32,8 +33,8 @@ Bundled schedules live in [`vehicles.json`](custom_components/car_assistant/vehi
 
 | Vehicle | Status |
 |---|---|
-| 2013–2014 Subaru Outback 2.5i CVT | Unverified – check against the 2013 booklet |
-| 2017 Toyota RAV4 2.5L gas | Unverified – check against the 2017 guide |
+| 2013–2014 Subaru Outback 2.5i CVT | Unverified; check against the 2013 booklet |
+| 2017 Toyota RAV4 2.5L gas | Unverified; check against the 2017 guide |
 
 **Add your own:** create `/config/car_assistant/vehicles.json` with the same structure. It's read each time you add or configure a vehicle (no restart). Your schedules are checked first, and `generic` items you list replace the defaults. After editing a schedule, use **Configure → Reset intervals to the recommended schedule** on existing vehicles to pick up the changes.
 
@@ -87,7 +88,8 @@ It shows:
 - The vehicle's name and photo
 - Current mileage
 - Up to three items due within 500 miles or 1 month, plus anything overdue
-- **See all maintenance:** two tabs. **Schedule** lists every tracked item with its progress, when it's due, and when it was last done. **History & costs** shows total spent to date (split into maintenance, repairs and tires, plus this year, last 12 months and per mile), then every service, repair and tire entry, newest first, grouped by year
+- Tires, when a wheel is low or the tires are 6 years old or more
+- **See all maintenance:** three tabs. **Schedule** lists every tracked item with its progress, when it's due, and when it was last done. **Tires** shows tread on each wheel, the sets on the car and the tire log, with **Log tires** for a new set or a tread check. **History** shows total spent to date (split into maintenance, repairs and tires, plus this year, last 12 months and per mile), then every service, repair and tire entry, newest first, grouped by year
 - **Log maintenance:** one form per shop visit. Tick any scheduled items (resets their reminders) and any repair areas (one-off work like control arms or an alternator), add details and the shop, and enter the cost. If you tick both kinds, the cost splits into maintenance and repair so the breakdown stays accurate. A combined visit shows as one entry in History
 
 Tapping an item opens the log form with that item already selected.
@@ -102,11 +104,30 @@ upcoming_months: 1           # optional
 max_items: 3                 # optional
 ```
 
-For the photo, put a landscape image in `/config/www/cars/` and reference it as `/local/cars/<file>`.
+For the photo, put a landscape image in `/config/www/cars/` and reference it as `/local/cars/<file>`. You can set it on the card, or once for the vehicle under **Configure → Photo**, which the card and the Garage page both use.
+
+On a phone the pop-ups open as a sheet from the bottom. Drag it down by the handle or the title to close it.
+
+## Garage (sidebar)
+
+**Garage** in the sidebar has a page for each vehicle: photo, mileage, gas spend and MPG, the full maintenance schedule, tires, and history and costs, with buttons to log maintenance, log tires or log a fill-up. With more than one vehicle, switch between them at the top. Each vehicle has its own address (`/garage/<vehicle_id>`), so you can bookmark it.
+
+It's on by default. To turn it off, open any vehicle's **Configure** and untick **Show Garage in the sidebar** (the setting applies to all vehicles). The dashboard cards work either way.
+
+## Tires
+
+Log tires from the card (**See all maintenance → Tires → Log tires**), the Garage page, or the `add_tire` action. Each entry is one of:
+
+- **New tires**: a set installed on all four wheels, the front pair or the rear pair. It replaces what was on those wheels. Leave tread blank and it's assumed to be typical new tread for the type (all-season 10/32", summer 9, winter 12, all-terrain 13).
+- **Tread check**: depths you measured. Wheels left blank keep their last reading.
+
+Between checks, tread is projected from the miles driven. Two checks on the same tires at least 1,000 miles apart give that wheel its own wear rate; until then it's 1/32" per 5,000 miles. A wheel shows **Low** at 4/32" and **Replace** at 2/32".
+
+For each set you get miles on the set, age (from the DOT date code if you enter it, otherwise from the install date), roughly how many miles of tread are left, and cost per mile. Tires 6 years old or more are flagged on the card.
 
 ## Fill-up card
 
-A small button for logging gas, handy if your car doesn't report its odometer to Home Assistant. Add card → **Vehicle Fill Up**. Tap it to enter the odometer, gallons and total cost (date defaults to today). With more than one vehicle you pick which one, or set `device:` to tie the button to a single car.
+A small button for logging gas, handy if your car doesn't report its odometer to Home Assistant. Add card → **Car Assistant Fill Up**. Tap it to enter the odometer, gallons and total cost (date defaults to today). With more than one vehicle you pick which one, or set `device:` to tie the button to a single car.
 
 Each fill-up:
 - updates the vehicle's odometer, so mileage-based reminders stay current
@@ -138,6 +159,8 @@ For a vehicle named "Toyota Camry":
 | `sensor.toyota_camry_cost_per_mile` | spend since the car was added ÷ miles since |
 | `sensor.toyota_camry_gas_spend_30_days` | gas spend over the last 30 days (separate from maintenance) |
 | `sensor.toyota_camry_tire_tread_left_front` (×4) | projected tread, 32nds |
+
+Tire tread sensors carry `status` (`ok`/`warning`/`replace`), `estimated`, `measured_32nds`, `measured_date`, `miles_since_measured`, `wear_miles_per_32nd`, `wear_learned`, `miles_to_replace`, `replace_at_odometer`, the set's `brand`, `model`, `size`, `dot`, `installed_date`, `miles_on_set`, `age_years` and `age_warning`.
 
 Service sensors carry `percentage`, `action` (`replace`/`inspect`), `note`, `miles_left`, `months_left`, `next_due_odometer`, `next_due_date`, `last_service_date`, `last_service_odometer`, `last_service_cost`, `last_service_shop`, `interval_miles` and `interval_months`.
 
@@ -173,10 +196,12 @@ data:
 action: car_assistant.add_tire
 data:
   vehicle_id: "your-vehicle-id"
+  kind: new                    # new set
   entry_date: "2026-10-27"
   odometer: 61250
   tire_type: all_season
-  axle: all
+  axle: all                    # all, front or rear
+  dot: "4025"
   size: "235/45R18"
   brand: "Michelin"
   model: "CrossClimate2"
@@ -185,6 +210,19 @@ data:
   lr: 10
   rr: 10
   cost: 980
+```
+
+```yaml
+action: car_assistant.add_tire
+data:
+  vehicle_id: "your-vehicle-id"
+  kind: check                  # tread check
+  entry_date: "2026-12-01"
+  odometer: 64800
+  lf: 8
+  rf: 8
+  lr: 8.5
+  rr: 8.5
 ```
 
 ```yaml
@@ -215,7 +253,7 @@ actions:
 ## Development
 
 ```bash
-pip install pytest-homeassistant-custom-component
+pip install pytest-homeassistant-custom-component home-assistant-frontend
 pytest tests
 ```
 

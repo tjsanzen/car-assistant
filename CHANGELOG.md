@@ -11,6 +11,23 @@ Renamed to Car Assistant. Not compatible with 2.x installs; remove the old integ
 - User library moved to `/config/car_assistant/vehicles.json`
 - Documentation and issue links point to [tjsanzen/car-assistant](https://github.com/tjsanzen/car-assistant)
 
+### Added
+- **Garage** sidebar page with a page per vehicle (`/garage/<vehicle_id>`): mileage, gas, schedule, tires, history and costs, and logging. On by default; **Configure → Show Garage in the sidebar** turns it off for all vehicles
+- Tires tab in the card and on the Garage page: tread per wheel, the sets on the car, the tire log with delete, and a form for a new set or a tread check (`car_assistant/tires` WebSocket command)
+- Tire entries have a `kind` (`new` or `check`). A new set can cover all four wheels or one axle
+- Wear rate per wheel learned from two tread checks at least 1,000 miles apart
+- Tire age from the DOT date code (or install date), flagged at 6 years; miles and cost per mile for each set
+- Card shows a Tires row when a wheel is low or the tires are old
+- Vehicle photo under **Configure**, used by the card (unless the card sets its own) and the Garage page
+- Phone sheets can be dragged down to close; pop-ups animate out the way they came in and open from the control you tapped; buttons and rows respond on press
+- Tests (`tests/`)
+
+### Fixed
+- Logging new tires without tread depths left the sensors projecting from the old tires; new sets now reset those wheels
+- A front or rear pair now only replaces those two wheels
+- A tread check no longer blanks the brand, size and DOT on the tread sensors
+- `tire_type` and `axle` are optional on `add_tire` (not needed for a tread check)
+
 ## [2.0.0] - 2026-10-27
 
 US edition. Not compatible with vehicles created by 1.x; delete and re-add them.

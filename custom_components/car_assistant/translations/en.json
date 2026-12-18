@@ -148,12 +148,16 @@
           "odometer": "Current odometer",
           "plate": "License plate",
           "vin": "VIN (optional)",
-          "odometer_entity": "Live odometer sensor (optional)"
+          "odometer_entity": "Live odometer sensor (optional)",
+          "image": "Photo (optional)",
+          "show_garage": "Show Garage in the sidebar"
         },
         "data_description": {
           "in_service_month": "When the car was first sold or put into service. Used as the starting point for time-based intervals until a service is logged.",
           "odometer_entity": "A sensor reporting the odometer, e.g. from a car integration or OBD dongle. Readings in km are converted to miles.",
-          "vin": "17 characters. Also prevents adding the same car twice."
+          "vin": "17 characters. Also prevents adding the same car twice.",
+          "image": "Landscape image, e.g. /local/cars/outback.jpg. Used by the card and the Garage page.",
+          "show_garage": "Applies to all vehicles."
         }
       },
       "services": {

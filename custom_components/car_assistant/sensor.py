@@ -16,11 +16,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     DOMAIN, SERVICE_ICONS, SERVICE_LABELS,
-    TIRE_POSITIONS, TIRE_WEAR_32NDS_PER_MILE, TIRE_WARN_32NDS, TIRE_LEGAL_MIN_32NDS,
+    TIRE_POSITIONS,
 )
 from .entity import VehicleEntity
 from .helpers import service_progress
 from .store import CarAssistantStore, cost_summary, fuel_summary, get_store
+from .tires import tire_summary
 
 SCAN_INTERVAL = timedelta(hours=1)
 
@@ -98,7 +99,10 @@ class OdometerSensor(VehicleEntity, SensorEntity):
 
     def _refresh(self, vehicle: dict[str, Any]) -> None:
         self._attr_native_value = vehicle.get("odometer", 0)
-        self._attr_extra_state_attributes = {"vehicle_id": self._vehicle_id}
+        attrs: dict[str, Any] = {"vehicle_id": self._vehicle_id}
+        if vehicle.get("image"):
+            attrs["image"] = vehicle["image"]
+        self._attr_extra_state_attributes = attrs
 
 
 # ── Costs ─────────────────────────────────────────────────────────────────────
@@ -192,35 +196,36 @@ class TireTreadSensor(VehicleEntity, SensorEntity):
         self._attr_name = f"Tire tread {TIRE_POSITIONS[position].lower()}"
 
     def _refresh(self, vehicle: dict[str, Any]) -> None:
-        tires = [t for t in vehicle.get("tires", []) if float(t.get(self._position) or 0) > 0]
-        if not tires:
+        summary = tire_summary(vehicle)
+        wheel = summary["wheels"].get(self._position)
+        base = {"vehicle_id": self._vehicle_id, "position": self._position}
+        if wheel is None:
             self._attr_native_value = None
-            self._attr_extra_state_attributes = {}
+            self._attr_extra_state_attributes = base
             return
 
-        latest = tires[-1]
-        measured = float(latest[self._position])
-        measured_at = int(latest.get("odometer") or 0)
-        driven = max(0, (vehicle.get("odometer") or 0) - measured_at)
-        depth = round(max(0.0, measured - driven * TIRE_WEAR_32NDS_PER_MILE), 1)
-
-        if depth <= TIRE_LEGAL_MIN_32NDS:
-            status = "replace"
-        elif depth <= TIRE_WARN_32NDS:
-            status = "warning"
-        else:
-            status = "ok"
-
-        self._attr_native_value = depth
+        tire_set = next((s for s in summary["sets"] if s["index"] == wheel["set"]), None) or {}
+        self._attr_native_value = wheel["depth"]
         self._attr_extra_state_attributes = {
-            "status": status,
-            "measured_32nds": measured,
-            "measured_date": latest.get("date"),
-            "measured_odometer": measured_at,
-            "miles_since_measured": driven,
-            "tire_type": latest.get("type"),
-            "brand": latest.get("brand"),
-            "model": latest.get("model"),
-            "size": latest.get("size"),
-            "dot": latest.get("dot"),
+            **base,
+            "status": wheel["status"],
+            "estimated": wheel["estimated"],
+            "measured_32nds": wheel["measured"],
+            "measured_date": wheel["measured_date"],
+            "measured_odometer": wheel["measured_odometer"],
+            "miles_since_measured": wheel["miles_since_measured"],
+            "wear_miles_per_32nd": wheel["wear_miles_per_32nd"],
+            "wear_learned": wheel["wear_learned"],
+            "miles_to_replace": wheel["miles_to_replace"],
+            "replace_at_odometer": wheel["replace_at_odometer"],
+            "tire_type": tire_set.get("type"),
+            "brand": tire_set.get("brand"),
+            "model": tire_set.get("model"),
+            "size": tire_set.get("size"),
+            "dot": tire_set.get("dot"),
+            "installed_date": tire_set.get("installed_date"),
+            "installed_odometer": tire_set.get("installed_odometer"),
+            "miles_on_set": tire_set.get("miles"),
+            "age_years": tire_set.get("age_years"),
+            "age_warning": tire_set.get("age_warning", False),
         }

@@ -200,7 +200,7 @@ add_repair:
 
 add_tire:
   name: Log tires
-  description: Log new tires or a tread depth measurement. Depths are in 32nds of an inch.
+  description: Log a new set of tires or a tread depth check. Depths are in 32nds of an inch.
   fields:
     vehicle_id:
       name: Vehicle ID
@@ -222,9 +222,21 @@ add_tire:
           max: 9999999
           mode: box
           unit_of_measurement: mi
+    kind:
+      name: Entry
+      description: Left out, it's a new set when brand, model, size, DOT or cost is given, otherwise a tread check.
+      required: false
+      selector:
+        select:
+          options:
+            - label: New tires
+              value: new
+            - label: Tread check
+              value: check
     tire_type:
       name: Tire type
-      required: true
+      description: New sets only.
+      required: false
       selector:
         select:
           options:
@@ -238,7 +250,8 @@ add_tire:
               value: all_terrain
     axle:
       name: Position
-      required: true
+      description: Which wheels got the new tires. Ignored for tread checks.
+      required: false
       selector:
         select:
           options:

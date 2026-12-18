@@ -30,6 +30,14 @@ CONF_SEVERE = "severe_schedule"
 CONF_ENGINE = "engine"                   # displacement in liters, e.g. "2.5"
 CONF_TRANSMISSION = "transmission"       # automatic / cvt / manual
 CONF_FUEL = "fuel"
+CONF_IMAGE = "image"                     # photo URL, e.g. /local/cars/outback.jpg
+
+# Global settings (stored with the vehicles, edited from any vehicle's Configure)
+SETTING_SHOW_GARAGE = "show_garage"
+PANEL_URL_PATH = "garage"
+PANEL_TITLE = "Garage"
+PANEL_ICON = "mdi:garage"
+PANEL_ELEMENT = "car-assistant-panel"
 
 # Units
 KM_PER_MILE = 1.609344
@@ -168,3 +176,6 @@ TIRE_POSITIONS = {
 TIRE_WEAR_32NDS_PER_MILE = 1 / 5000   # ~1/32" per 5,000 miles
 TIRE_WARN_32NDS = 4
 TIRE_LEGAL_MIN_32NDS = 2
+TIRE_AGE_WARN_YEARS = 6
+# Typical new-tire tread, used when a new set is logged without measurements
+NEW_TREAD_32NDS = {"all_season": 10, "summer": 9, "winter": 12, "all_terrain": 13}

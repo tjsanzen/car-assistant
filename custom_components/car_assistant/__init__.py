@@ -25,14 +25,16 @@ from .const import (
     CONF_MAKE, CONF_MODEL, CONF_YEAR, CONF_IN_SERVICE_DATE, CONF_ODOMETER,
     CONF_PLATE, CONF_VIN, CONF_ODOMETER_ENTITY, CONF_SERVICES, CONF_INTERVALS,
     CONF_LAST_INSPECTION_DATE, CONF_LAST_INSPECTION_ODOMETER, CONF_REGISTRATION_EXPIRES,
-    CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL,
+    CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL, CONF_IMAGE,
     ALL_SERVICE_IDS, REPAIR_CATEGORIES, TIRE_POSITIONS, SERVICE_LABELS,
     SERVICE_STATE_INSPECTION, SERVICE_REGISTRATION,
     HA_SERVICE_ADD_ENTRY, HA_SERVICE_UPDATE_ODOMETER,
     HA_SERVICE_ADD_REPAIR, HA_SERVICE_ADD_TIRE, HA_SERVICE_ADD_FUEL,
 )
 from .helpers import add_months, parse_date
+from .panel import async_sync_panel
 from .store import cost_summary, get_store, CarAssistantStore
+from .tires import AXLE_POSITIONS, entry_kind, tire_entries, tire_summary
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -81,6 +83,7 @@ async def _async_register_card(hass: HomeAssistant) -> None:
     # Content hash in the URL so browsers pick up a new card after an update
     version = hashlib.sha256(body).hexdigest()[:8]
     hass.http.register_view(_CardView(body))
+    hass.data.setdefault(DOMAIN, {})["_card_url"] = f"{CARD_URL}?v={version}"
     if DATA_EXTRA_MODULE_URL in hass.data:
         add_extra_js_url(hass, f"{CARD_URL}?v={version}")
     else:
@@ -132,6 +135,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if entity_id:
         _setup_odometer_tracking(hass, entry, store, vehicle_id, entity_id)
 
+    async_sync_panel(hass)
     return True
 
 
@@ -152,6 +156,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if store.get_vehicle(vehicle_id) is not None:
         await store.async_remove_vehicle(vehicle_id)
         _LOGGER.info("Vehicle %s removed from store after entry deletion", vehicle_id)
+    async_sync_panel(hass, exclude_entry_id=entry.entry_id)
 
 
 def _remove_stale_entities(hass: HomeAssistant, entry: ConfigEntry, vehicle_id: str) -> None:
@@ -185,6 +190,7 @@ def _vehicle_settings(data: dict[str, Any]) -> dict[str, Any]:
         "engine":        data.get(CONF_ENGINE),
         "transmission":  data.get(CONF_TRANSMISSION),
         "fuel":          data.get(CONF_FUEL),
+        "image":         data.get(CONF_IMAGE, ""),
     }
 
 
@@ -298,8 +304,11 @@ def _has_category(data: dict[str, Any]) -> dict[str, Any]:
 _TIRE_FIELDS = {
     vol.Required("entry_date"): cv.string,
     vol.Required("odometer"): vol.Coerce(int),
-    vol.Required("tire_type"): vol.In(["all_season", "summer", "winter", "all_terrain"]),
-    vol.Required("axle"): vol.In(["all", "front", "rear"]),
+    # "new" = a set was installed, "check" = tread measurement. Left out, it's
+    # "new" when brand, model, size, DOT or cost is given, otherwise "check".
+    vol.Optional("kind"): vol.In(["new", "check"]),
+    vol.Optional("tire_type", default="all_season"): vol.In(["all_season", "summer", "winter", "all_terrain"]),
+    vol.Optional("axle", default="all"): vol.In(list(AXLE_POSITIONS)),
     vol.Optional("size", default=""): cv.string,
     vol.Optional("brand", default=""): cv.string,
     vol.Optional("model", default=""): cv.string,
@@ -338,6 +347,7 @@ def _repair_from(data: dict[str, Any]) -> dict[str, Any]:
 def _tire_from(data: dict[str, Any]) -> dict[str, Any]:
     tire = {
         "date": data["entry_date"], "odometer": data["odometer"],
+        "kind": data.get("kind") or entry_kind(data),
         "type": data["tire_type"], "axle": data["axle"],
         "size": data.get("size", ""), "brand": data.get("brand", ""),
         "model": data.get("model", ""), "dot": data.get("dot", ""),
@@ -566,8 +576,22 @@ def _register_websocket(hass: HomeAssistant) -> None:
             "costs": cost_summary(vehicle),
         })
 
+    @websocket_api.websocket_command({
+        vol.Required("type"): f"{DOMAIN}/tires",
+        vol.Required("vehicle_id"): str,
+    })
+    @websocket_api.async_response
+    async def ws_tires(hass, connection, msg):
+        vehicle = _vehicle_or_error(connection, msg)
+        if vehicle is None:
+            return
+        connection.send_result(msg["id"], {
+            **tire_summary(vehicle),
+            "entries": tire_entries(vehicle),
+        })
+
     for fn in [
-        ws_get_vehicles, ws_history, ws_log_visit, ws_add_fuel, ws_delete_fuel, ws_add_service_entry, ws_update_service_entry,
+        ws_get_vehicles, ws_history, ws_tires, ws_log_visit, ws_add_fuel, ws_delete_fuel, ws_add_service_entry, ws_update_service_entry,
         ws_delete_service_entry, ws_add_repair, ws_update_repair, ws_delete_repair,
         ws_add_tire, ws_delete_tire, ws_update_odometer,
     ]:
@@ -594,12 +618,21 @@ def _history_entries(vehicle: dict[str, Any]) -> list[dict[str, Any]]:
             "title": r.get("description") or cats or "Repair", "category": cats,
             "shop": r.get("shop", ""), "cost": r.get("cost", 0), "visit": r.get("visit"),
         })
+    axle_label = {"all": "", "front": "front", "rear": "rear"}
     for i, t in enumerate(vehicle.get("tires", [])):
-        name = " ".join(p for p in (t.get("brand"), t.get("model")) if p)
+        if entry_kind(t) == "check":
+            depths = " · ".join(
+                f"{p.upper()} {float(t.get(p) or 0):g}" for p in TIRE_POSITIONS if float(t.get(p) or 0) > 0
+            )
+            title, extra = "Tread check", f"{depths} /32\"" if depths else ""
+        else:
+            name = " ".join(p for p in (t.get("brand"), t.get("model")) if p)
+            axle = axle_label.get(t.get("axle") or "all", "")
+            title = f"New tires{' (' + axle + ')' if axle else ''}{': ' + name if name else ''}"
+            extra = t.get("size", "")
         entries.append({
             "kind": "tires", "index": i, "date": t.get("date"), "odometer": t.get("odometer"),
-            "title": f"Tires{': ' + name if name else ''}", "size": t.get("size", ""),
-            "shop": t.get("shop", ""), "cost": t.get("cost", 0),
+            "title": title, "size": extra, "shop": t.get("shop", ""), "cost": t.get("cost", 0),
         })
     entries = _merge_visits(entries)
     entries.sort(key=lambda x: (x.get("date") or "", x.get("odometer") or 0), reverse=True)

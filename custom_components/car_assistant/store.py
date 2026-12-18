@@ -65,6 +65,15 @@ class CarAssistantStore:
             raise KeyError(f"Vehicle {vehicle_id} not found")
         return vehicle
 
+    # ── Settings (apply to every vehicle) ─────────────────────────────────────
+
+    def get_setting(self, key: str, default: Any = None) -> Any:
+        return self._data.get("settings", {}).get(key, default)
+
+    async def async_set_setting(self, key: str, value: Any) -> None:
+        self._data.setdefault("settings", {})[key] = value
+        await self._store.async_save(self._data)
+
     # ── Vehicle CRUD ──────────────────────────────────────────────────────────
 
     def get_vehicles(self) -> dict[str, Any]:

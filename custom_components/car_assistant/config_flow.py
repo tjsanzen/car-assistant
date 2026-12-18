@@ -20,12 +20,13 @@ from .const import (
     CONF_MAKE, CONF_MODEL, CONF_YEAR, CONF_IN_SERVICE_DATE, CONF_ODOMETER,
     CONF_PLATE, CONF_VIN, CONF_ODOMETER_ENTITY, CONF_SERVICES, CONF_INTERVALS,
     CONF_LAST_INSPECTION_DATE, CONF_LAST_INSPECTION_ODOMETER, CONF_REGISTRATION_EXPIRES,
-    CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL,
-    ALL_SERVICE_IDS, SERVICE_INTERVAL_TYPE,
+    CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL, CONF_IMAGE,
+    SETTING_SHOW_GARAGE, ALL_SERVICE_IDS, SERVICE_INTERVAL_TYPE,
     SERVICE_OIL, SERVICE_TIRE_ROTATION, SERVICE_WIPERS, SERVICE_AIR_FILTER,
     SERVICE_CABIN_FILTER, SERVICE_REGISTRATION,
 )
 from .library import Library, Schedule, VinDecodeError, async_decode_vin, async_load_library
+from .panel import async_sync_panel
 from .store import get_store
 
 DEFAULT_SELECTED = [
@@ -105,6 +106,10 @@ def _vehicle_schema(data: dict[str, Any], include_initial: bool) -> vol.Schema:
             description={"suggested_value": data.get(CONF_ODOMETER_ENTITY) or None},
         ): _ODOMETER_ENTITY_SELECTOR,
     }
+    if not include_initial:
+        fields[vol.Optional(
+            CONF_IMAGE, description={"suggested_value": data.get(CONF_IMAGE) or None},
+        )] = selector.TextSelector()
     if include_initial:
         fields.update({
             vol.Required("registration_known", default=False): bool,
@@ -138,6 +143,8 @@ def _parse_vehicle(user_input: dict[str, Any], errors: dict[str, str]) -> dict[s
         CONF_VIN: vin,
         CONF_ODOMETER_ENTITY: user_input.get(CONF_ODOMETER_ENTITY) or "",
     })
+    if CONF_IMAGE in user_input or "in_service_month" in user_input:
+        out[CONF_IMAGE] = (user_input.get(CONF_IMAGE) or "").strip()
     return out
 
 
@@ -419,6 +426,10 @@ class CarAssistantOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             parsed = _parse_vehicle(user_input, errors)
             if not errors:
+                show_garage = bool(user_input.get(SETTING_SHOW_GARAGE, True))
+                if show_garage != store.get_setting(SETTING_SHOW_GARAGE, True):
+                    await store.async_set_setting(SETTING_SHOW_GARAGE, show_garage)
+                    async_sync_panel(self.hass)
                 odometer = parsed.pop(CONF_ODOMETER)
                 if odometer != vehicle.get("odometer"):
                     await store.async_update_odometer(
@@ -427,11 +438,12 @@ class CarAssistantOptionsFlow(config_entries.OptionsFlow):
                 self._new.update(parsed)
                 return await self.async_step_services()
 
-        return self.async_show_form(
-            step_id="init",
-            data_schema=_vehicle_schema(data, include_initial=False),
-            errors=errors,
-        )
+        schema = _vehicle_schema(data, include_initial=False).extend({
+            vol.Optional(
+                SETTING_SHOW_GARAGE, default=bool(store.get_setting(SETTING_SHOW_GARAGE, True))
+            ): bool,
+        })
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 
     async def async_step_services(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         lib = await async_load_library(self.hass)

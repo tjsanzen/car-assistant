@@ -21,12 +21,14 @@ from .const import (
     CONF_PLATE, CONF_VIN, CONF_ODOMETER_ENTITY, CONF_SERVICES, CONF_INTERVALS,
     CONF_LAST_INSPECTION_DATE, CONF_LAST_INSPECTION_ODOMETER, CONF_REGISTRATION_EXPIRES,
     CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL, CONF_IMAGE,
+    CONF_PHOTO, CONF_PURCHASE_PRICE,
     SETTING_SHOW_GARAGE, ALL_SERVICE_IDS, SERVICE_INTERVAL_TYPE,
     SERVICE_OIL, SERVICE_TIRE_ROTATION, SERVICE_WIPERS, SERVICE_AIR_FILTER,
     SERVICE_CABIN_FILTER, SERVICE_REGISTRATION,
 )
 from .library import Library, Schedule, VinDecodeError, async_decode_vin, async_load_library
 from .panel import async_sync_panel
+from .photos import PhotoError, async_has_photo, async_remove_photo, async_save_photo
 from .store import get_store
 
 DEFAULT_SELECTED = [
@@ -45,6 +47,10 @@ _MONTH_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
 _ODOMETER_SELECTOR = selector.NumberSelector(selector.NumberSelectorConfig(
     min=0, max=9_999_999, step=1, unit_of_measurement="mi", mode=selector.NumberSelectorMode.BOX,
 ))
+_PRICE_SELECTOR = selector.NumberSelector(selector.NumberSelectorConfig(
+    min=0, max=10_000_000, step=0.01, unit_of_measurement="$", mode=selector.NumberSelectorMode.BOX,
+))
+_PHOTO_SELECTOR = selector.FileSelector(selector.FileSelectorConfig(accept="image/*"))
 _ODOMETER_ENTITY_SELECTOR = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="sensor")
 )
@@ -106,10 +112,10 @@ def _vehicle_schema(data: dict[str, Any], include_initial: bool) -> vol.Schema:
             description={"suggested_value": data.get(CONF_ODOMETER_ENTITY) or None},
         ): _ODOMETER_ENTITY_SELECTOR,
     }
-    if not include_initial:
-        fields[vol.Optional(
-            CONF_IMAGE, description={"suggested_value": data.get(CONF_IMAGE) or None},
-        )] = selector.TextSelector()
+    fields[vol.Optional(
+        CONF_PURCHASE_PRICE, description={"suggested_value": data.get(CONF_PURCHASE_PRICE)},
+    )] = _PRICE_SELECTOR
+    fields[vol.Optional(CONF_PHOTO)] = _PHOTO_SELECTOR
     if include_initial:
         fields.update({
             vol.Required("registration_known", default=False): bool,
@@ -143,8 +149,8 @@ def _parse_vehicle(user_input: dict[str, Any], errors: dict[str, str]) -> dict[s
         CONF_VIN: vin,
         CONF_ODOMETER_ENTITY: user_input.get(CONF_ODOMETER_ENTITY) or "",
     })
-    if CONF_IMAGE in user_input or "in_service_month" in user_input:
-        out[CONF_IMAGE] = (user_input.get(CONF_IMAGE) or "").strip()
+    price = user_input.get(CONF_PURCHASE_PRICE)
+    out[CONF_PURCHASE_PRICE] = round(float(price), 2) if price not in (None, "") else None
     return out
 
 
@@ -203,6 +209,7 @@ class CarAssistantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._schedule: Schedule | None = None
         self._schedule_chosen = False
         self._candidates: list[Schedule] = []
+        self._vehicle_id = str(uuid.uuid4())   # known early so a photo can be saved under it
 
     async def _lib(self) -> Library:
         if self._library is None:
@@ -335,6 +342,14 @@ class CarAssistantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(parsed[CONF_VIN])
                 self._abort_if_unique_id_configured()
 
+            if not errors and user_input.get(CONF_PHOTO):
+                try:
+                    await async_save_photo(self.hass, self._vehicle_id, user_input[CONF_PHOTO])
+                except PhotoError:
+                    errors[CONF_PHOTO] = "photo_invalid"
+            if user_input:
+                user_input = {k: v for k, v in user_input.items() if k != CONF_PHOTO}
+
             if not errors:
                 self._data.update({
                     CONF_ENGINE: self._prefill.get(CONF_ENGINE),
@@ -395,7 +410,7 @@ class CarAssistantConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._data[CONF_SCHEDULE] = self._schedule.id if self._schedule else None
             return self.async_create_entry(
                 title=_title(self._data),
-                data={"vehicle_id": str(uuid.uuid4()), **self._data},
+                data={"vehicle_id": self._vehicle_id, **self._data},
             )
 
         return self.async_show_form(
@@ -423,8 +438,18 @@ class CarAssistantOptionsFlow(config_entries.OptionsFlow):
         # Show the live odometer, not the one entered at setup
         data = {**self.config_entry.data, CONF_ODOMETER: vehicle.get("odometer", 0)}
         errors: dict[str, str] = {}
+        vehicle_id = self.config_entry.data["vehicle_id"]
+        has_photo = await async_has_photo(self.hass, vehicle_id) or bool(data.get(CONF_IMAGE))
         if user_input is not None:
             parsed = _parse_vehicle(user_input, errors)
+            if not errors and user_input.get("remove_photo"):
+                await async_remove_photo(self.hass, vehicle_id)
+                parsed[CONF_IMAGE] = ""
+            elif not errors and user_input.get(CONF_PHOTO):
+                try:
+                    await async_save_photo(self.hass, vehicle_id, user_input[CONF_PHOTO])
+                except PhotoError:
+                    errors[CONF_PHOTO] = "photo_invalid"
             if not errors:
                 show_garage = bool(user_input.get(SETTING_SHOW_GARAGE, True))
                 if show_garage != store.get_setting(SETTING_SHOW_GARAGE, True):
@@ -438,11 +463,13 @@ class CarAssistantOptionsFlow(config_entries.OptionsFlow):
                 self._new.update(parsed)
                 return await self.async_step_services()
 
-        schema = _vehicle_schema(data, include_initial=False).extend({
-            vol.Optional(
-                SETTING_SHOW_GARAGE, default=bool(store.get_setting(SETTING_SHOW_GARAGE, True))
-            ): bool,
-        })
+        extra: dict = {}
+        if has_photo:
+            extra[vol.Optional("remove_photo", default=False)] = bool
+        extra[vol.Optional(
+            SETTING_SHOW_GARAGE, default=bool(store.get_setting(SETTING_SHOW_GARAGE, True))
+        )] = bool
+        schema = _vehicle_schema(data, include_initial=False).extend(extra)
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 
     async def async_step_services(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -8,6 +8,8 @@ Track maintenance, repairs, tires and what your cars cost in Home Assistant: mil
 - **Status** per item: `ok` → `watch` (50%) → `soon` (70%) → `due` (90%) → `overdue` (100%), plus next-due mileage and date
 - **Costs** on every service, repair and tire entry, with the shop that did the work
 - **Cost sensors**: total, this year, last 12 months and cost per mile, split into maintenance, repairs and tires
+- **Cost of ownership**: enter the purchase price when you add the car, and it's added to upkeep and gas from day one
+- **Photo** uploaded during setup or under Configure, shown on the card, the Garage page and the device page
 - **Live odometer** from any HA sensor (car integration, OBD dongle); km readings are converted
 - **Tires**: log a new set (all four, front or rear pair) or a tread check. Tread per wheel in 32nds of an inch, wear rate learned from your checks, tire age from the DOT code, and miles and cost per mile for each set
 - **Garage** sidebar page with every vehicle, or use the dashboard cards, or both
@@ -104,7 +106,7 @@ upcoming_months: 1           # optional
 max_items: 3                 # optional
 ```
 
-For the photo, put a landscape image in `/config/www/cars/` and reference it as `/local/cars/<file>`. You can set it on the card, or once for the vehicle under **Configure → Photo**, which the card and the Garage page both use.
+The photo comes from the vehicle: upload one when you add it, or later under **Configure → Photo** (replace or remove it there too). It's resized and saved as the vehicle's image entity, `image.<vehicle>_photo`, which the card, the Garage page and the device page all show. To use a different picture on one card, set `image:` on that card to a URL such as `/local/cars/outback.jpg` (from `/config/www/cars/`).
 
 On a phone the pop-ups open as a sheet from the bottom. Drag it down by the handle or the title to close it.
 
@@ -153,10 +155,12 @@ For a vehicle named "Toyota Camry":
 | `binary_sensor.toyota_camry_oil_change_due` (one per item) | on at ≥ 90% |
 | `binary_sensor.toyota_camry_service_due` | on if anything is due |
 | `sensor.toyota_camry_odometer` | miles |
-| `sensor.toyota_camry_total_cost` | lifetime spend |
+| `sensor.toyota_camry_total_cost` | lifetime spend on upkeep (maintenance, repairs, tires) |
+| `sensor.toyota_camry_cost_of_ownership` | purchase price + upkeep + gas (attributes: `purchase_price`, `gas`) |
 | `sensor.toyota_camry_cost_this_year` | spend this calendar year |
 | `sensor.toyota_camry_cost_last_12_months` | rolling 12-month spend |
 | `sensor.toyota_camry_cost_per_mile` | spend since the car was added ÷ miles since |
+| `image.toyota_camry_photo` | the uploaded photo (unknown if none) |
 | `sensor.toyota_camry_gas_spend_30_days` | gas spend over the last 30 days (separate from maintenance) |
 | `sensor.toyota_camry_tire_tread_left_front` (×4) | projected tread, 32nds |
 

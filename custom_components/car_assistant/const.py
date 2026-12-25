@@ -1,7 +1,7 @@
 """Constants for Car Assistant."""
 
 DOMAIN = "car_assistant"
-PLATFORMS = ["sensor", "binary_sensor"]
+PLATFORMS = ["sensor", "binary_sensor", "image"]
 
 # Storage
 STORAGE_VERSION = 1
@@ -30,7 +30,10 @@ CONF_SEVERE = "severe_schedule"
 CONF_ENGINE = "engine"                   # displacement in liters, e.g. "2.5"
 CONF_TRANSMISSION = "transmission"       # automatic / cvt / manual
 CONF_FUEL = "fuel"
-CONF_IMAGE = "image"                     # photo URL, e.g. /local/cars/outback.jpg
+CONF_IMAGE = "image"                     # photo URL (before uploads; still honored)
+CONF_PHOTO = "photo"                     # uploaded file id (form only)
+CONF_PURCHASE_PRICE = "purchase_price"
+PHOTO_DIR = "car_assistant/photos"       # relative to /config
 
 # Global settings (stored with the vehicles, edited from any vehicle's Configure)
 SETTING_SHOW_GARAGE = "show_garage"

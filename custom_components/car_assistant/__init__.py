@@ -26,6 +26,7 @@ from .const import (
     CONF_PLATE, CONF_VIN, CONF_ODOMETER_ENTITY, CONF_SERVICES, CONF_INTERVALS,
     CONF_LAST_INSPECTION_DATE, CONF_LAST_INSPECTION_ODOMETER, CONF_REGISTRATION_EXPIRES,
     CONF_SCHEDULE, CONF_SEVERE, CONF_ENGINE, CONF_TRANSMISSION, CONF_FUEL, CONF_IMAGE,
+    CONF_PURCHASE_PRICE,
     ALL_SERVICE_IDS, REPAIR_CATEGORIES, TIRE_POSITIONS, SERVICE_LABELS,
     SERVICE_STATE_INSPECTION, SERVICE_REGISTRATION,
     HA_SERVICE_ADD_ENTRY, HA_SERVICE_UPDATE_ODOMETER,
@@ -33,6 +34,7 @@ from .const import (
 )
 from .helpers import add_months, parse_date
 from .panel import async_sync_panel
+from .photos import async_remove_photo
 from .store import cost_summary, get_store, CarAssistantStore
 from .tires import AXLE_POSITIONS, entry_kind, tire_entries, tire_summary
 
@@ -156,6 +158,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if store.get_vehicle(vehicle_id) is not None:
         await store.async_remove_vehicle(vehicle_id)
         _LOGGER.info("Vehicle %s removed from store after entry deletion", vehicle_id)
+    await async_remove_photo(hass, vehicle_id)
     async_sync_panel(hass, exclude_entry_id=entry.entry_id)
 
 
@@ -191,6 +194,7 @@ def _vehicle_settings(data: dict[str, Any]) -> dict[str, Any]:
         "transmission":  data.get(CONF_TRANSMISSION),
         "fuel":          data.get(CONF_FUEL),
         "image":         data.get(CONF_IMAGE, ""),
+        "purchasePrice": data.get(CONF_PURCHASE_PRICE),
     }
 
 

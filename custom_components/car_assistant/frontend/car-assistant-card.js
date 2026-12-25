@@ -127,9 +127,26 @@ function readVehicle(hass, config) {
     services,
     fuel: fuelFrom(states.find((s) => s.attributes.fill_ups_total !== undefined)),
     tires: tiresFrom(states),
-    image: odometer?.attributes?.image || "",
+    ...photoFor(hass, vid, odometer?.attributes?.image || ""),
   };
 }
+
+/* The uploaded photo (image entity) or, failing that, a photo URL set earlier.
+   The image entity's URL carries an access token that rotates every few
+   minutes, so `photoKey` (changes only when the photo does) is what decides
+   whether to re-render. */
+function photoFor(hass, vid, legacyUrl) {
+  const st = Object.values(hass.states).find(
+    (s) => s.entity_id.startsWith("image.") && s.attributes?.vehicle_id === vid
+  );
+  if (st && st.state !== "unknown" && st.state !== "unavailable" && st.attributes.entity_picture) {
+    return { image: st.attributes.entity_picture, photoKey: st.state };
+  }
+  return { image: legacyUrl, photoKey: legacyUrl };
+}
+
+/* JSON signature that ignores the rotating photo URL */
+const sigOf = (value) => JSON.stringify(value, (k, v) => (k === "image" ? undefined : v));
 
 const TIRE_POS = [["lf", "Left front"], ["rf", "Right front"], ["lr", "Left rear"], ["rr", "Right rear"]];
 const TIRE_POS_SHORT = { lf: "LF", rf: "RF", lr: "LR", rr: "RR" };
@@ -270,9 +287,18 @@ function costSummary(c, hass) {
   const cat = c.by_category || {};
   const m = (n) => money(hass, n);
   const stat = (label, value) => `<div class="stat"><span class="stat-v">${value}</span><span class="stat-l muted">${label}</span></div>`;
+  // With a purchase price, lead with the cost of ownership: purchase + upkeep + gas
+  const own = c.purchase_price != null
+    ? `<div class="total"><span class="total-v">${m(c.ownership_total)}</span><span class="muted">Cost of ownership</span></div>
+      <div class="stats">
+        ${stat("Purchase", m(c.purchase_price))}
+        ${stat("Upkeep", m(c.total))}
+        ${stat("Gas", m(c.fuel_total))}
+      </div>`
+    : `<div class="total"><span class="total-v">${m(c.total)}</span><span class="muted">Total spent to date</span></div>`;
   return `
     <div class="summary">
-      <div class="total"><span class="total-v">${m(c.total)}</span><span class="muted">Total spent to date</span></div>
+      ${own}
       <div class="stats">
         ${stat("Maintenance", m(cat.maintenance))}
         ${stat("Repairs", m(cat.repairs))}
@@ -634,7 +660,7 @@ class CarAssistantCard extends HTMLElement {
     if (!this._config || !this._hass) return;
     const vehicle = readVehicle(this._hass, this._config);
     // Only re-render when something this card shows has changed
-    const sig = JSON.stringify([vehicle, this._config]);
+    const sig = sigOf([vehicle, this._config]);
     if (sig === this._sig) return;
     this._sig = sig;
     this._vehicle = vehicle;
@@ -655,7 +681,7 @@ class CarAssistantCard extends HTMLElement {
 
     const photo = cfg.image || vehicle.image;
     const image = photo
-      ? `<img class="photo" src="${esc(photo)}" alt="${esc(vehicle.name)}" loading="lazy">`
+      ? `<img class="photo" src="${esc(photo)}" alt="${esc(vehicle.name)}">`
       : `<div class="photo placeholder"><ha-icon icon="mdi:car-side"></ha-icon></div>`;
 
     const alert = tireAlert(vehicle);
@@ -1613,7 +1639,7 @@ class CarAssistantPanel extends HTMLElement {
       // Any change to this vehicle's entities means history or tires may have changed
       const vsig = JSON.stringify(
         Object.values(this._hass.states)
-          .filter((s) => s.attributes?.vehicle_id === v.vid)
+          .filter((s) => s.attributes?.vehicle_id === v.vid && !s.entity_id.startsWith("image."))
           .map((s) => [s.entity_id, s.state, s.attributes])
       );
       if (v.vid !== this._vid) {
@@ -1627,7 +1653,7 @@ class CarAssistantPanel extends HTMLElement {
       }
     }
 
-    const sig = JSON.stringify([vehicles.map((x) => [x.vid, x.name]), v, this._narrow, this._data]);
+    const sig = sigOf([vehicles.map((x) => [x.vid, x.name]), v, this._narrow, this._data]);
     if (sig === this._sig) return;
     this._sig = sig;
     this._render(vehicles, v);
@@ -1669,9 +1695,11 @@ class CarAssistantPanel extends HTMLElement {
         ? `<img class="hero-photo" src="${esc(v.image)}" alt="${esc(v.name)}">`
         : `<div class="hero-photo placeholder"><ha-icon icon="mdi:car-side"></ha-icon></div>`;
       const stat = (label, value) => `<div class="stat"><span class="stat-v">${value}</span><span class="stat-l muted">${label}</span></div>`;
-      const fuel = v.fuel && v.fuel.total
-        ? stat(`Gas (${v.fuel.days} days)`, money(hass, v.fuel.cost, v.fuel.currency)) + (v.fuel.mpg ? stat("MPG", esc(v.fuel.mpg)) : "")
-        : "";
+      const costs = this._data.history?.costs;
+      const fuel = (costs?.purchase_price != null ? stat("Cost of ownership", money(hass, costs.ownership_total)) : "")
+        + (v.fuel && v.fuel.total
+          ? stat(`Gas (${v.fuel.days} days)`, money(hass, v.fuel.cost, v.fuel.currency)) + (v.fuel.mpg ? stat("MPG", esc(v.fuel.mpg)) : "")
+          : "");
       const tabs = vehicles.length > 1
         ? `<nav class="garage-tabs" role="tablist" aria-label="Vehicles">${vehicles.map((x) =>
             `<button role="tab" data-vid="${esc(x.vid)}" aria-selected="${x.vid === v.vid}">${esc(x.name)}</button>`).join("")}</nav>`
@@ -1773,7 +1801,7 @@ const PANEL_CSS = `
   .odo { display: flex; align-items: baseline; gap: 6px; }
   .odo-value { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .odo-unit { font-size: 15px; color: var(--secondary-text-color); }
-  .hero-stats { display: flex; gap: 24px; margin-top: 12px; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }

@@ -142,7 +142,7 @@ async def test_garage_panel_toggle(hass: HomeAssistant):
     result = await hass.config_entries.options.async_configure(result["flow_id"], {
         "make": "Subaru", "model": "Outback", "year": "2014",
         "in_service_month": "1", "in_service_year": "2014", "odometer": 61250,
-        "plate": "", "vin": "", "image": "/local/cars/outback.jpg", "show_garage": False,
+        "plate": "", "vin": "", "show_garage": False,
     })
     assert result["step_id"] == "services"
     assert PANEL_URL_PATH not in hass.data[DATA_PANELS]
@@ -150,9 +150,6 @@ async def test_garage_panel_toggle(hass: HomeAssistant):
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"oil": True, "tire_rotation": True})
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     await hass.async_block_till_done()
-    assert entry.data["image"] == "/local/cars/outback.jpg"
-    odo = next(s for s in hass.states.async_all("sensor") if s.attributes.get("device_class") == "distance")
-    assert odo.attributes["image"] == "/local/cars/outback.jpg"
     # Still off after the reload
     assert PANEL_URL_PATH not in hass.data[DATA_PANELS]
 

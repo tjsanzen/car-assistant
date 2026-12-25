@@ -18,7 +18,8 @@ Renamed to Car Assistant. Not compatible with 2.x installs; remove the old integ
 - Wear rate per wheel learned from two tread checks at least 1,000 miles apart
 - Tire age from the DOT date code (or install date), flagged at 6 years; miles and cost per mile for each set
 - Card shows a Tires row when a wheel is low or the tires are old
-- Vehicle photo under **Configure**, used by the card (unless the card sets its own) and the Garage page
+- Vehicle photo: upload it when adding a vehicle or under **Configure** (replace or remove there). Saved as an upright JPEG up to 1920 px in `/config/car_assistant/photos/` and exposed as an image entity used by the card (unless the card sets `image:`), the Garage page and the device page. Deleted with the vehicle
+- Purchase price (setup and **Configure**) and a **Cost of ownership** sensor: purchase price + maintenance, repairs, tires and gas. History & costs leads with it when a purchase price is set
 - Phone sheets can be dragged down to close; pop-ups animate out the way they came in and open from the control you tapped; buttons and rows respond on press
 - Tests (`tests/`)
 

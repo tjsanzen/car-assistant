@@ -50,6 +50,7 @@ async def async_setup_entry(
         CostSensor(store, vehicle_id, "total", "Total cost", currency),
         CostSensor(store, vehicle_id, "ytd", "Cost this year", currency),
         CostSensor(store, vehicle_id, "last_12_months", "Cost last 12 months", currency),
+        CostSensor(store, vehicle_id, "ownership_total", "Cost of ownership", currency),
         CostPerMileSensor(store, vehicle_id, currency),
         FuelSpendSensor(store, vehicle_id, currency),
     ]
@@ -122,7 +123,7 @@ class CostSensor(VehicleEntity, SensorEntity):
         self._attr_name = name
         self._attr_unique_id = f"{vehicle_id}_cost_{key}"
         self._attr_native_unit_of_measurement = currency
-        if key == "total":
+        if key in ("total", "ownership_total"):
             self._attr_state_class = SensorStateClass.TOTAL
 
     def _refresh(self, vehicle: dict[str, Any]) -> None:
@@ -136,6 +137,9 @@ class CostSensor(VehicleEntity, SensorEntity):
         }
         if self._key == "total":
             attrs["by_year"] = summary["by_year"]
+        if self._key == "ownership_total":
+            attrs["purchase_price"] = summary["purchase_price"]
+            attrs["gas"] = summary["fuel_total"]
         self._attr_extra_state_attributes = attrs
 
 

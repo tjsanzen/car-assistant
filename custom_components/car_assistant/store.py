@@ -349,6 +349,10 @@ def cost_summary(vehicle: dict[str, Any], today: date | None = None) -> dict[str
     miles = (vehicle.get("odometer") or 0) - start_odo
     per_mile = round(since_start / miles, 3) if miles > 0 and since_start else None
 
+    # Cost of ownership: purchase price + upkeep + every fill-up
+    purchase = _money(vehicle.get("purchasePrice"))
+    fuel_total = round(sum(_money(f.get("cost")) for f in vehicle.get("fillUps", [])), 2)
+
     return {
         "total": round(total, 2),
         "ytd": round(ytd, 2),
@@ -357,6 +361,9 @@ def cost_summary(vehicle: dict[str, Any], today: date | None = None) -> dict[str
         "miles_tracked": max(miles, 0),
         "by_category": {k: round(v, 2) for k, v in by_category.items()},
         "by_year": {k: round(v, 2) for k, v in sorted(by_year.items())},
+        "purchase_price": purchase or None,
+        "fuel_total": fuel_total,
+        "ownership_total": round(purchase + total + fuel_total, 2),
     }
 
 

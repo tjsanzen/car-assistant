@@ -111,14 +111,17 @@
           "inspection_known": "I know when the last state inspection was",
           "inspection_month": "Last inspection – month",
           "inspection_year": "Last inspection – year",
-          "inspection_odometer": "Odometer at last inspection"
+          "inspection_odometer": "Odometer at last inspection",
+          "purchase_price": "Purchase price (optional)",
+          "photo": "Photo (optional)"
         },
         "data_description": {
           "in_service_month": "When the car was first sold or put into service. Used as the starting point for time-based intervals until a service is logged.",
           "odometer_entity": "A sensor reporting the odometer, e.g. from a car integration or OBD dongle. Readings in km are converted to miles.",
           "vin": "17 characters. Also prevents adding the same car twice.",
           "registration_known": "Logs the last renewal so registration shows as due before it expires. Requires Registration in the next step.",
-          "inspection_known": "Logs the last inspection automatically. Requires State inspection in the next step."
+          "inspection_known": "Logs the last inspection automatically. Requires State inspection in the next step.",
+          "purchase_price": "What you paid for the car. Added to upkeep and gas for the cost of ownership."
         }
       }
     },
@@ -128,7 +131,8 @@
       "vin_length": "A VIN must be exactly 17 characters.",
       "vin_lookup_failed": "Couldn't reach the VIN lookup service. Try again, or go back and enter the vehicle manually.",
       "vin_not_found": "That VIN wasn't recognized. Check it, or go back and enter the vehicle manually.",
-      "year_out_of_range": "This schedule doesn't cover that model year."
+      "year_out_of_range": "This schedule doesn't cover that model year.",
+      "photo_invalid": "That file couldn't be read as an image. Try a JPEG or PNG."
     },
     "abort": {
       "already_configured": "A vehicle with this VIN is already set up."
@@ -149,15 +153,18 @@
           "plate": "License plate",
           "vin": "VIN (optional)",
           "odometer_entity": "Live odometer sensor (optional)",
-          "image": "Photo (optional)",
-          "show_garage": "Show Garage in the sidebar"
+          "show_garage": "Show Garage in the sidebar",
+          "purchase_price": "Purchase price (optional)",
+          "photo": "Photo",
+          "remove_photo": "Remove the photo"
         },
         "data_description": {
           "in_service_month": "When the car was first sold or put into service. Used as the starting point for time-based intervals until a service is logged.",
           "odometer_entity": "A sensor reporting the odometer, e.g. from a car integration or OBD dongle. Readings in km are converted to miles.",
           "vin": "17 characters. Also prevents adding the same car twice.",
-          "image": "Landscape image, e.g. /local/cars/outback.jpg. Used by the card and the Garage page.",
-          "show_garage": "Applies to all vehicles."
+          "show_garage": "Applies to all vehicles.",
+          "purchase_price": "What you paid for the car. Added to upkeep and gas for the cost of ownership.",
+          "photo": "Replaces the current photo. Used by the card and the Garage page."
         }
       },
       "services": {
@@ -222,7 +229,8 @@
     "error": {
       "invalid_date": "Invalid date.",
       "no_service_selected": "Select at least one item.",
-      "vin_length": "A VIN must be exactly 17 characters."
+      "vin_length": "A VIN must be exactly 17 characters.",
+      "photo_invalid": "That file couldn't be read as an image. Try a JPEG or PNG."
     }
   }
 }
